@@ -7,7 +7,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +19,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -25,6 +30,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -66,7 +72,10 @@ fun HomeScreen() {
         listOf(
             Card("媒体", "音乐 · 电台"),
             Card("导航", "地图 · 路线"),
-            Card("车辆", "空调 · 车窗")
+            Card("车辆", "空调 · 车窗"),
+            Card("电话", "通讯录 · 通话"),
+            Card("设置", "系统 · 显示"),
+            Card("应用", "全部应用"),
         )
     }
 
@@ -82,12 +91,20 @@ fun HomeScreen() {
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
         Text("CarBox", fontSize = 32.sp, color = Color.White)
-
-        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            cards.forEachIndexed { index, card ->
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(180.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.weight(1f)
+        ) {
+            itemsIndexed(
+                items = cards,
+                key = {_, card -> card.actionType}
+            ) {index,card->
                 CarCard(
-                 card = card,
-                    modifier = if (index == 0) Modifier.focusRequester(firstFocus) else Modifier,
+                    card = card,
+                    index = index,
+                    modifier = if (index==0) Modifier.focusRequester(firstFocus) else Modifier,
                     onClick = {selected = card.actionType}
                 )
             }
@@ -100,6 +117,7 @@ fun HomeScreen() {
 @Composable
 private fun CarCard(
     card: Card,
+    index:Int,
     modifier: Modifier = Modifier,
     onClick:()-> Unit
 ){
@@ -107,7 +125,6 @@ private fun CarCard(
 
     Box(
         modifier = modifier
-            .width(300.dp)
             .height(200.dp)
             .background(
                 color = if (focused) Color(0xFF1E3A4C) else Color(0xFF1E1E1E),
@@ -118,20 +135,16 @@ private fun CarCard(
                 color = if (focused) Color(0xFF4FC3F7) else Color(0xFF333333),
                 shape = RoundedCornerShape(20.dp)
             )
-            .onFocusChanged{ focused = it.isFocused;
-                Log.d("Zhangweikai", "${card.actionType} isFocused=${it.isFocused} hasFocus=${it.hasFocus}")
+            .onFocusChanged{
+                focused = it.isFocused
+                if (it.isFocused) {
+                    Log.d("Zhangweikai", "焦点进入 [$index] ${card.actionType}")
+                }
             }
-            .onKeyEvent{ e->
-                if (e.type == KeyEventType.KeyDown &&
-                    (e.key == Key.Enter ||
-                            e.key == Key.DirectionCenter ||
-                            e.key == Key.NumPadEnter)){
-                    onClick()
-                    true
-                } else false
+            .clickable{
+                onClick()
             }
-            .focusable()
-            .padding(24.dp)
+            .padding(20.dp)
     ) {
         Column {
             Text(card.actionType, fontSize = 28.sp, color = Color.White)
