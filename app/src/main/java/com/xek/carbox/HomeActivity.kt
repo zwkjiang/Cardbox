@@ -1,5 +1,6 @@
 package com.xek.carbox
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -8,8 +9,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,41 +17,35 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xek.carbox.bean.Card
-import com.xek.carbox.ui.theme.CarBoxTheme
-import kotlinx.coroutines.delay
+import com.xek.carbox.car.DisplayLauncher
+import com.xek.carbox.car.MockVehicleDataSource
+import com.xek.carbox.feature.assistant.AssistantActivity
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,11 +71,21 @@ fun HomeScreen() {
             Card("应用", "全部应用"),
         )
     }
-
+    val current = LocalContext.current
     var selected by remember { mutableStateOf("还没选") }
     val firstFocus = remember { FocusRequester() }
+    val vehicle = remember { MockVehicleDataSource() }
 
-    LaunchedEffect(Unit) { firstFocus.requestFocus() }
+    LaunchedEffect(Unit) {
+        firstFocus.requestFocus()
+    }
+
+    DisposableEffect(Unit) {
+        vehicle.start()
+        onDispose { vehicle.stop()}
+    }
+
+    val speed by vehicle.speedKmh.collectAsState()
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -90,7 +93,24 @@ fun HomeScreen() {
             .padding(32.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
+
         Text("CarBox", fontSize = 32.sp, color = Color.White)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            TextButton(onClick = { DisplayLauncher.launchSecondary(context = current)}) {
+                Text("投到副屏", fontSize = 16.sp)
+            }
+
+            TextButton(
+                onClick = {current.startActivity(Intent(current, AssistantActivity::class.java))}
+            ) {
+                Text("AI 助手", fontSize = 16.sp)
+            }
+
+            Text("${speed.toInt()} km/h", fontSize = 28.sp, color = Color(0xFF4FC3F7))
+        }
+
         LazyVerticalGrid(
             columns = GridCells.Adaptive(180.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
