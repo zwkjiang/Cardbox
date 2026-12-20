@@ -1,6 +1,7 @@
 package com.xek.carbox.secondary
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -17,8 +18,11 @@ import androidx.compose.ui.unit.sp
 
 class SecondaryActivity: ComponentActivity() {
 
+    private val tag = "Zhangweikai"
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.d(tag, "SecondaryActivity onCreate  savedInstanceState=${savedInstanceState != null}")
         setContent {
             Column(
                 modifier = Modifier
@@ -32,5 +36,45 @@ class SecondaryActivity: ComponentActivity() {
                 Text("Secondary Display", fontSize = 18.sp, color = Color(0xFF9E9E9E))
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Log.d(tag, "SecondaryActivity onStart")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Log.d(tag, "SecondaryActivity onResume  已可见且可交互")
+    }
+
+    override fun onPause() {
+        Log.d(tag, "SecondaryActivity onPause   已失去焦点")
+        super.onPause()
+    }
+
+    override fun onStop() {
+        Log.d(tag, "SecondaryActivity onStop    已不可见")
+        super.onStop()
+    }
+
+    override fun onRestart() {
+        Log.d(tag, "SecondaryActivity onRestart 从后台回到前台")
+        super.onRestart()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        Log.d(tag, "SecondaryActivity onSaveInstanceState")
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        Log.d(tag, "SecondaryActivity onRestoreInstanceState")
+    }
+
+    override fun onDestroy() {
+        Log.d(tag, "SecondaryActivity onDestroy isFinishing=$isFinishing")
+        super.onDestroy()
     }
 }

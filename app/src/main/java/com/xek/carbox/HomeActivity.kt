@@ -43,19 +43,64 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xek.carbox.bean.Card
+import com.xek.carbox.car.CarVehicleDataSource
 import com.xek.carbox.car.DisplayLauncher
 import com.xek.carbox.car.MockVehicleDataSource
 import com.xek.carbox.feature.assistant.AssistantActivity
 
-class MainActivity : ComponentActivity() {
+class HomeActivity : ComponentActivity() {
+
+    private val tag = "Zhangweikai"
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.d(tag, "HomeActivity onCreate  savedInstanceState=${savedInstanceState != null}")
         enableEdgeToEdge()
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 HomeScreen()
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Log.d(tag, "HomeActivity onStart")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Log.d(tag, "HomeActivity onResume  已可见且可交互")
+    }
+
+    override fun onPause() {
+        Log.d(tag, "HomeActivity onPause   已失去焦点")
+        super.onPause()
+    }
+
+    override fun onStop() {
+        Log.d(tag, "HomeActivity onStop    已不可见")
+        super.onStop()
+    }
+
+    override fun onRestart() {
+        Log.d(tag, "HomeActivity onRestart 从后台回到前台")
+        super.onRestart()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        Log.d(tag, "HomeActivity onSaveInstanceState")
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        Log.d(tag, "HomeActivity onRestoreInstanceState")
+    }
+
+    override fun onDestroy() {
+        Log.d(tag, "HomeActivity onDestroy isFinishing=$isFinishing")
+        super.onDestroy()
     }
 }
 
@@ -74,7 +119,7 @@ fun HomeScreen() {
     val current = LocalContext.current
     var selected by remember { mutableStateOf("还没选") }
     val firstFocus = remember { FocusRequester() }
-    val vehicle = remember { MockVehicleDataSource() }
+    val vehicle = remember { CarVehicleDataSource(current) }
 
     LaunchedEffect(Unit) {
         firstFocus.requestFocus()
